@@ -5,6 +5,7 @@ Discord bot for setting up games in a small Valorant league I have with my frien
 ## Current Features
 
 - Map and side pick/ban system
+- Random teams from player mentions
 
 ## Limitations
 
@@ -65,6 +66,11 @@ Linting: `black <path/to/second_strike_bot>`
 With your virtual environment activated, simply run the `bot.py` file (`python second-strike-bot\second_strike_bot\bot.py`). You should see your bot come online. Keep in mind that you need to be running the script in order for the bot to function. AWS EC2 or a Raspberry Pi would let you run this 24/7.
 
 ### Setting up a match
+
+Use `/teams @player1 @player2 @player3 @player4` to split mentioned players
+into two random teams. Mention at least two different people. Bots and
+duplicates are ignored. With an odd number of players the first team gets
+one more player. Run the command again to reshuffle without changing match setup.
 
 All you need to do is send a `/setup` command in a text channel and follow the messages/instructions from there. Here's an example text/voice channel setup:
 

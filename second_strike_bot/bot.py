@@ -6,9 +6,9 @@ from utils import *
 from asyncio import TimeoutError, gather
 from discord.ext import commands
 from dotenv import load_dotenv
-from random import randint, seed
+import random
 
-seed(None)
+random.seed(None)
 
 client = discord.Client()
 
@@ -202,7 +202,7 @@ async def handle_match_setup(message):
     await get_reaction_user(captains, THUMBSUP, cur_channel)
     await get_reaction_user(captains, THUMBSUP, cur_channel)
 
-    team_1 = randint(0, 1)
+    team_1 = random.randint(0, 1)
     team_2 = 0 if team_1 == 1 else 1
 
     # Ban phase
@@ -253,9 +253,28 @@ async def handle_match_setup(message):
     await send_games(cur_channel, captains, chosen_maps, attacker_ids, defender_ids)
 
 
+async def handle_teams(message):
+    """Shuffle the mentioned players into two teams without changing match setup."""
+    players = list(
+        dict.fromkeys(user.mention for user in message.mentions if not user.bot)
+    )
+    if len(players) < 2:
+        await message.channel.send("Mention at least two players to make teams.")
+        return
+
+    random.shuffle(players)
+    split = (len(players) + 1) // 2
+    await message.channel.send(
+        f"Team 1: {' '.join(players[:split])}\nTeam 2: {' '.join(players[split:])}",
+        allowed_mentions=discord.AllowedMentions.none(),
+    )
+
+
 async def handle_help_message(message):
     """Sends the help message"""
-    await message.channel.send(HELP_TEXT)
+    await message.channel.send(
+        HELP_TEXT + f"\n{CMD_PFX}teams @players\tShuffle players into two teams"
+    )
 
 
 def main():
@@ -277,6 +296,9 @@ def main():
                 except Exception as exception:
                     channel_lock.mark_channel_free(cur_channel)
                     raise exception
+
+            elif command.partition(" ")[0] == "teams":
+                await handle_teams(message)
 
             elif command == "help":
                 await handle_help_message(message)
